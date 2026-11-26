@@ -13,3 +13,9 @@ __pycache__/
 
 # Private driver data
 data/
+
+# Face recognition test images
+test_images/
+
+# Registered driver face data
+registered_faces/
