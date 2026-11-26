@@ -1,12 +1,15 @@
 # Python virtual environment
 venv/
+.venv/
 
 # Python cache
 __pycache__/
 *.py[cod]
+*.pyo
 
 # Environment variables and secrets
 .env
+.env.*
 
 # Local editor settings
 .vscode/
@@ -19,3 +22,11 @@ test_images/
 
 # Registered driver face data
 registered_faces/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
