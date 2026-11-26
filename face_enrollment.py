@@ -6,6 +6,8 @@ import argparse
 import ctypes
 import time
 
+from image_utils import validate_image
+
 user32 = ctypes.windll.user32
 
 VK_S = 0x53
@@ -38,15 +40,6 @@ def main():
         print("Reference image already exists.")
         return
 
-    cascade = cv2.CascadeClassifier(
-        cv2.data.haarcascades +
-        "haarcascade_frontalface_default.xml"
-    )
-
-    if cascade.empty():
-        print("Could not load face detection model.")
-        return
-
     cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
 
     if not cap.isOpened():
@@ -54,7 +47,7 @@ def main():
         return
 
     print("Camera started.")
-    print("Press S to save.")
+    print("Press S to save full image.")
     print("Press Q or ESC to exit.")
 
     previous_s = False
@@ -74,33 +67,11 @@ def main():
                 print("Cannot read camera frame.")
                 break
 
-            original_frame = frame.copy()
             display_frame = frame.copy()
-
-            gray = cv2.cvtColor(
-                original_frame,
-                cv2.COLOR_BGR2GRAY
-            )
-
-            faces = cascade.detectMultiScale(
-                gray,
-                scaleFactor=1.1,
-                minNeighbors=5,
-                minSize=(100, 100)
-            )
-
-            for (x, y, w, h) in faces:
-                cv2.rectangle(
-                    display_frame,
-                    (x, y),
-                    (x + w, y + h),
-                    (0, 255, 0),
-                    2
-                )
 
             cv2.putText(
                 display_frame,
-                "S: SAVE | Q: QUIT",
+                "S: SAVE FULL IMAGE | Q: QUIT",
                 (10, 30),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
@@ -109,8 +80,6 @@ def main():
             )
 
             cv2.imshow(window_name, display_frame)
-
-            # Update the OpenCV window
             cv2.waitKey(1)
 
             current_s = key_pressed(VK_S)
@@ -119,33 +88,25 @@ def main():
 
             if current_s and not previous_s:
 
-                if len(faces) == 1:
+                is_valid, message = validate_image(frame)
 
-                    x, y, w, h = faces[0]
+                if is_valid:
 
-                    padding = 30
-
-                    height, width = original_frame.shape[:2]
-
-                    x1 = max(0, x - padding)
-                    y1 = max(0, y - padding)
-                    x2 = min(width, x + w + padding)
-                    y2 = min(height, y + h + padding)
-
-                    face = original_frame[y1:y2, x1:x2]
-
-                    saved = cv2.imwrite(save_path, face)
+                    saved = cv2.imwrite(save_path, frame)
 
                     if saved:
-                        print("Face saved successfully!")
+                        print("Full image saved successfully!")
+                        print("Validation:", message)
                         print("Driver ID:", driver_id)
+                        print("Image shape:", frame.shape)
+                        print("Image dtype:", frame.dtype)
                         print("Saved at:", os.path.abspath(save_path))
                         break
 
-                    print("Failed to save face.")
+                    print("Failed to save image.")
 
                 else:
-                    print("Exactly one face must be visible.")
+                    print("Image validation failed:", message)
 
             if (current_q and not previous_q) or (
                 current_esc and not previous_esc
