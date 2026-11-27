@@ -1,3 +1,4 @@
+
 # Python virtual environment
 venv/
 .venv/
@@ -22,6 +23,9 @@ test_images/
 
 # Registered driver face data
 registered_faces/
+
+# Verification face images
+verification_images/
 
 # Operating system files
 .DS_Store
