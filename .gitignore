@@ -1,3 +1,4 @@
+
 # Python virtual environment
 venv/
 .venv/
@@ -14,9 +15,17 @@ __pycache__/
 # Local editor settings
 .vscode/
 
-# Private driver data and face images
+# Private driver data
 data/
+
+# Face recognition test images
+test_images/
+
+# Registered driver face data
 registered_faces/
+
+# Verification face images
+verification_images/
 
 # Operating system files
 .DS_Store
